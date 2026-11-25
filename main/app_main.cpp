@@ -14,6 +14,7 @@
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_mac.h"
+#include "esp_netif.h"
 #include "esp_random.h"
 #include "homekit_bridge.hpp"
 #include "ir/ir_learner.hpp"
@@ -69,11 +70,13 @@ std::string serialNumber()
     return std::format("RB-{:02X}{:02X}{:02X}", mac[3], mac[4], mac[5]);
 }
 
+/// Publishes http://<hostname>.local/ for the setup UI. Must run after HomeKit starts:
+/// esp-homekit-sdk initialises mDNS inside hap_start() and sets the hostname to "MyHost".
 void startMdns()
 {
-    // HAP advertises its own _hap._tcp service; this adds the friendly name for the browser.
-    if (mdns_init() != ESP_OK) {
-        ESP_LOGW(kTag, "mDNS unavailable, use the IP address instead");
+    // Already initialised by HAP when HomeKit is up; initialise it here when HomeKit failed.
+    if (const esp_err_t err = mdns_init(); err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
+        ESP_LOGW(kTag, "mDNS unavailable (%s), use the IP address instead", esp_err_to_name(err));
         return;
     }
     mdns_hostname_set(CONFIG_RB_HOSTNAME);
@@ -88,6 +91,9 @@ extern "C" void app_main()
     ESP_LOGI(kTag, "RedBridge %s starting", esp_app_get_description()->version);
     initNvs();
     ESP_ERROR_CHECK(esp_event_loop_create_default());
+    // The TCP/IP stack must exist before any socket is opened. The web server starts before
+    // Wi-Fi connects, so this cannot live in wifi::connect().
+    ESP_ERROR_CHECK(esp_netif_init());
 
     auto store = must(rb::DeviceStore::mount(), "storage");
 
@@ -115,7 +121,6 @@ extern "C" void app_main()
     if (auto r = rb::wifi::connect(kWifiWaitMs); !r) {
         ESP_LOGW(kTag, "%s", r.error().message.c_str());
     }
-    startMdns();
 
     const auto setup = must(rb::loadOrCreateSetupInfo(), "HomeKit setup code");
     const rb::HomeKitBridge::Config hkConfig{
@@ -126,6 +131,7 @@ extern "C" void app_main()
         .setupId = setup.id,
     };
     static auto homekit = rb::HomeKitBridge::start(registry, hkConfig);
+    startMdns();
     if (!homekit) {
         ESP_LOGE(kTag, "HomeKit unavailable: %s", homekit.error().message.c_str());
         return; // the web UI keeps working for setup and testing

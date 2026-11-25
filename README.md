@@ -14,13 +14,30 @@ The GPIO defaults are placeholders until the board is final. Change them in `idf
 
 ## Build
 
-Requires ESP-IDF v6.1 (`~/esp/esp-idf`).
+Requires [ESP-IDF v6.1](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/), installed here as `~/esp/esp-idf` with `./install.sh esp32`. ESP-IDF 6 needs Python 3.10 or newer, and on macOS the system Python is older. Put a newer one first on `PATH` before installing and before loading the environment, for example Homebrew's `python@3.12`.
+
+Load the toolchain once per terminal session:
 
 ```sh
+export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH"   # macOS + Homebrew only
 . ~/esp/esp-idf/export.sh
-idf.py menuconfig        # RedBridge → Wi-Fi network/password, GPIOs
-idf.py build flash monitor
 ```
+
+Or add an alias to `~/.zshrc` and run `get_idf` instead:
+
+```sh
+alias get_idf='export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$PATH" && . "$HOME/esp/esp-idf/export.sh"'
+```
+
+Then configure, build and flash:
+
+```sh
+idf.py menuconfig                    # RedBridge → Wi-Fi network/password, IR GPIOs
+idf.py build
+idf.py -p /dev/cu.usbserial-XXXX flash monitor
+```
+
+`ls /dev/cu.*` lists serial ports; without `-p`, `idf.py` tries to find the board itself. `Ctrl+]` leaves the monitor. Your Wi-Fi credentials end up in `sdkconfig`, which is gitignored.
 
 The serial log prints the HomeKit setup code on boot. Each unit generates its own random code on first boot and keeps it in NVS. Pair from the Home app with *Add Accessory → More options*. The setup UI is at `http://redbridge.local/`.
 

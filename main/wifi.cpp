@@ -59,8 +59,7 @@ Result<void> connect(std::uint32_t timeoutMs)
 
     gEvents = xEventGroupCreate();
     gRetryTimer = xTimerCreate("wifi_retry", pdMS_TO_TICKS(gBackoffMs), pdFALSE, nullptr, &retry);
-    ESP_ERROR_CHECK(esp_netif_init());
-    gNetif = esp_netif_create_default_wifi_sta();
+    gNetif = esp_netif_create_default_wifi_sta(); // esp_netif_init() is done in app_main
     esp_netif_set_hostname(gNetif, CONFIG_RB_HOSTNAME);
 
     const wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
