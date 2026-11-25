@@ -39,7 +39,20 @@ idf.py -p /dev/cu.usbserial-XXXX flash monitor
 
 `ls /dev/cu.*` lists serial ports; without `-p`, `idf.py` tries to find the board itself. `Ctrl+]` leaves the monitor. Your Wi-Fi credentials end up in `sdkconfig`, which is gitignored.
 
-The serial log prints the HomeKit setup code on boot. Each unit generates its own random code on first boot and keeps it in NVS. Pair from the Home app with *Add Accessory → More options*. The setup UI is at `http://redbridge.local/`.
+Each unit generates its own random HomeKit setup code on first boot and keeps it in NVS. The serial log prints it on every boot.
+
+## Setup UI
+
+Open `http://redbridge.local/` (or the IP from the serial log) on a phone or computer on the same network.
+
+1. **Devices → New device:** pick how it appears in Home (fan, air conditioner, TV, light, switch, blinds), and name it.
+2. **Buttons:** scan each remote button you need. RedBridge shows the decoded code and how many repeat frames matched, then you name it. *Save and scan next* keeps the scanner open.
+3. **Actions:** for each HomeKit action, list the button presses to send, with presses per step and a wait after. Speed, temperature and brightness use levels, either a sequence per level or stepping up/down. *Test* sends without changing the state; *Run* behaves exactly as the Home app would.
+4. **Bridge:** while unpaired, shows the setup code to enter in Home (*+ → Add Accessory → More options*). Once paired, the code is hidden from the page.
+
+**Settings** on each device corrects the assumed state if someone used the physical remote. Nothing is sent.
+
+The UI is a single file, [main/web/index.html](main/web/index.html): plain HTML, CSS and JavaScript with no dependencies, so it works with no internet connection. The build gzips it into the firmware (about 12 KB), and it is served with an ETag, so reloads are a bodyless 304.
 
 ### Host tests
 
@@ -62,9 +75,9 @@ main/
   ir_executor       Task that sends queued presses in order, with the waits between them.
   homekit_bridge    One bridged accessory per device; exposes only bound characteristics.
   web_api           Setup UI + JSON API on port 80 (HAP runs on 5556).
+  web/index.html    The setup UI, gzipped into the firmware at build time.
   wifi, setup_info  Station connection with backoff; per-unit HomeKit setup code.
 test/host/          doctest unit tests for redbridge_core.
-docs/mockups/       Clickable UI mockup.
 ```
 
 ## How actions work
@@ -100,5 +113,5 @@ Errors are `{"error": {"code": "...", "message": "..."}}` with a matching HTTP s
 
 - **Television in a bridge:** the Home app has historically rendered only standalone TV accessories well. Bridged TVs may show limited controls.
 - **Long AC frames:** the original ESP32 can't refill RMT receive memory mid-frame, which caps captures at 384 symbols. That's enough for most AC remotes.
-- **Learning blocks the setup server** for up to 20 s while it waits for a button press.
+- **Scanning occupies the setup server.** The UI polls in 4 s windows, so other requests wait at most that long while the scanner is open.
 - **Wi-Fi credentials** come from menuconfig for now. On-device provisioning isn't done yet.

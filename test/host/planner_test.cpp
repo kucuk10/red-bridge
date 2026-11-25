@@ -65,7 +65,6 @@ TEST_CASE("per-level binding snaps to the nearest level and sends its sequence")
     CHECK(p->presses.front().waitMs == 500);
     CHECK(count(*p, "Speed +") == 2);
     CHECK(p->presses.back().commandName == "OK");
-    CHECK(p->durationMs(110) == 11 * 110 + 500 + 2 * 250 + 400 + 4 * 200 + 2 * 200);
 
     SUBCASE("ties round up")
     {

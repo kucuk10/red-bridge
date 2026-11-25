@@ -2,21 +2,614 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#cc2236">
 <title>RedBridge</title>
 <style>
-  body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #16181d; }
-  code { background: #eceef2; padding: 0 .3em; border-radius: 4px; }
-  @media (prefers-color-scheme: dark) { body { background: #101217; color: #e8eaef; } code { background: #191c23; } }
+:root{--bg:#f3f4f7;--card:#fff;--sunk:#eceef2;--line:#dde0e7;--fg:#16181d;--mute:#5d6371;--acc:#cc2236;--acc-fg:#fff;--soft:#fbe7ea;--ok:#1c7f55;--warn:#9a6212;--warn-bg:#fbf0dc;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#101217;--card:#191c23;--sunk:#14161c;--line:#2b2f3a;--fg:#e8eaef;--mute:#959cab;--acc:#ff5466;--acc-fg:#1a0508;--soft:#3a1a20;--ok:#4dc48d;--warn:#e3aa52;--warn-bg:#342812}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.01em}h1{font-size:1.4rem}h2{font-size:1.1rem}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.bar,main{max-width:860px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:12px;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;text-decoration:none}
+.led{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .1s,box-shadow .1s}
+.led.on{background:var(--acc);box-shadow:0 0 0 4px var(--soft),0 0 10px var(--acc)}
+.bar nav{margin-left:auto;display:flex;gap:2px}
+.bar nav a{padding:6px 11px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500}
+.bar nav a.cur{background:var(--sunk);color:var(--fg)}
+main{padding:20px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:.86rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem}
+.warn{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.ghost{border-color:transparent;background:none}
+.danger{color:var(--acc)}
+.sm{padding:4px 10px;font-size:.85rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card,.list,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.card{padding:14px;display:grid;gap:6px;text-decoration:none}
+.card:hover{border-color:var(--mute)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.78rem;font-weight:500;background:var(--sunk);color:var(--mute)}
+.pill.on{background:var(--soft);color:var(--acc)}
+.list{overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);min-width:0}
+.item:first-child{border-top:0}
+.grow{flex:1;min-width:0;display:grid;gap:1px;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.grow>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.tabs a{padding:9px 13px;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.cur{color:var(--fg);border-color:var(--acc)}
+.empty{padding:36px 16px;text-align:center;display:grid;gap:10px;justify-items:center}
+.panel{padding:16px;display:grid;gap:14px}
+label.f{display:grid;gap:5px;font-size:.88rem;font-weight:500}
+.in{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.in:focus{border-color:var(--acc);outline:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}
+.chk input{margin-top:3px;accent-color:var(--acc)}
+.types{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.types label{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer;font-weight:500}
+.types input{position:absolute;opacity:0}
+.types label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--soft)}
+.note{font-size:.86rem;color:var(--mute);background:var(--sunk);border-radius:8px;padding:10px 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:.9rem}dt{color:var(--mute)}dd{margin:0;text-align:right}
+.code{font:600 1.7rem ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.pair{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pair>div{display:grid;gap:8px;flex:1 1 200px}
+.qr{width:168px;height:168px;flex:none;border-radius:8px}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,100vw - 24px);max-height:88vh;background:var(--card);color:var(--fg);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.db{padding:16px 18px;display:grid;gap:14px;overflow-y:auto;max-height:calc(88vh - 120px)}
+.df{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+.df .sub{margin-right:auto}
+.seg{display:flex;background:var(--sunk);border-radius:9px;padding:3px}
+.seg button{flex:1;border:0;background:none;padding:6px;border-radius:7px;font-weight:500;color:var(--mute);cursor:pointer}
+.seg .cur{background:var(--card);color:var(--fg);box-shadow:0 1px 2px #0002}
+.steps{display:grid;gap:6px}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.step select{flex:1 1 140px;min-width:0}
+.step label{display:flex;align-items:center;gap:4px;font-size:.84rem;color:var(--mute)}
+.step .num{width:58px}
+.ops{display:flex;margin-left:auto}
+.ops button{border:0;background:none;width:28px;height:28px;border-radius:6px;cursor:pointer;color:var(--mute)}
+.ops button:hover:not(:disabled){background:var(--sunk);color:var(--fg)}
+details{border:1px solid var(--line);border-radius:8px}
+summary{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
+details>.steps{padding:0 10px 10px}
+.wave{width:100%;height:40px;color:var(--acc)}
+.listen{display:grid;justify-items:center;gap:10px;padding:18px 0;text-align:center}
+.pulse{width:56px;height:56px;border-radius:50%;background:var(--acc);animation:p 1.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 var(--acc)}100%{box-shadow:0 0 0 26px transparent}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 10px;font-size:.84rem;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:.9rem;z-index:50;max-width:calc(100vw - 32px)}
+#toast.err{background:var(--acc);color:var(--acc-fg)}
 </style>
 </head>
 <body>
-<h1>RedBridge</h1>
-<p>The setup UI is not built in yet. The JSON API is live:</p>
-<ul>
-  <li><a href="/api/bridge"><code>/api/bridge</code></a>: status and HomeKit setup code</li>
-  <li><a href="/api/devices"><code>/api/devices</code></a>: devices and their IR commands</li>
-  <li><a href="/api/types"><code>/api/types</code></a>: device types and actions</li>
-</ul>
+<header><div class="bar"><a class="brand" href="#/"><i class="led" id="led"></i>RedBridge</a>
+<nav><a href="#/" data-nav="dev">Devices</a><a href="#/bridge" data-nav="bridge">Bridge</a></nav></div></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const PRESS_MS = 110; // one frame plus gap, for duration estimates
+const TYPE = {fan: 'Fan', airConditioner: 'Air conditioner', television: 'TV', light: 'Light', switch: 'Switch', windowCovering: 'Blinds'};
+const NAMES = {
+  fan: ['Power', 'Speed +', 'Speed −', 'Swing', 'Timer', 'Mode', 'Menu', 'OK'],
+  airConditioner: ['Power', 'Mode', 'Temp +', 'Temp −', 'Fan', 'Swing'],
+  television: ['Power', 'Input', 'Vol +', 'Vol −', 'Mute', 'Up', 'Down', 'Left', 'Right', 'OK', 'Back', 'Play'],
+  light: ['Power', 'On', 'Off', 'Bright +', 'Bright −'], switch: ['Power', 'On', 'Off'], windowCovering: ['Up', 'Down', 'Stop']};
+const S = {types: null, dev: null, mount: null, scanNext: null}; // types: key -> [action spec]
+
+/* ---------- plumbing ---------- */
+async function api(method, path, body, signal) {
+  const r = await fetch('/api' + path, {method, signal, headers: body ? {'Content-Type': 'application/json'} : {},
+                                       body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error?.message || r.statusText), {code: j.error?.code});
+  return j;
+}
+let toastT;
+function toast(msg, err) {
+  const t = $('#toast');
+  (dlg.open ? dlg : document.body).append(t); // dialogs sit in the top layer
+  t.textContent = msg; t.className = err ? 'err' : ''; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 4000 : 2200);
+}
+const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); } };
+function flash() { const l = $('#led'); l.classList.add('on'); setTimeout(() => l.classList.remove('on'), 160); }
+async function types() {
+  if (!S.types) S.types = Object.fromEntries((await api('GET', '/types')).map(t => [t.key, t.actions]));
+  return S.types;
+}
+const cmdName = id => S.dev.commands.find(c => c.id === id)?.name ?? 'missing';
+const dur = steps => steps.reduce((t, s) => t + (s.repeat || 1) * (PRESS_MS + (+s.waitMs || 0)), 0);
+const fmtMs = ms => ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + ' s';
+const seqText = steps => steps.map(s => cmdName(s.command) + (s.repeat > 1 ? ' ×' + s.repeat : '')).join(' → ');
+const sigText = s => s.protocol === 'nec' ? 'NEC ' + s.code : `Raw · ${s.length ?? s.timings?.length} pulses`;
+const powerOn = d => d.type === 'windowCovering' ? d.state.open : d.state.on;
+const powerText = d => d.type === 'windowCovering' ? (d.state.open ? 'Open' : 'Closed') : (d.state.on ? 'On' : 'Off');
+
+/* ---------- router ---------- */
+const routes = [[/^#\/?$/, vDevices], [/^#\/new$/, vNew], [/^#\/d\/(\w+)\/?(\w*)$/, vDevice], [/^#\/bridge$/, vBridge]];
+async function route() {
+  const h = location.hash || '#/';
+  for (const [re, view] of routes) {
+    const m = h.match(re);
+    if (!m) continue;
+    document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('cur', a.dataset.nav === (h === '#/bridge' ? 'bridge' : 'dev')));
+    if (dlg.open) dlg.close();
+    return guard(view)(...m.slice(1));
+  }
+  location.hash = '#/';
+}
+addEventListener('hashchange', route);
+
+// One delegated handler per surface; views register what their buttons do.
+let ACT = {}, DACT = {};
+app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); guard(ACT[b.dataset.act])(b); } });
+dlg.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && DACT[b.dataset.act]) { e.preventDefault(); guard(DACT[b.dataset.act])(b); } });
+dlg.addEventListener('close', () => { DACT.onclose?.(); DACT = {}; dlg.oninput = dlg.onkeydown = null; });
+function modal(title, body, foot, handlers) {
+  DACT = handlers;
+  dlg.innerHTML = `<div class="dh"><h2>${esc(title)}</h2><button class="btn ghost sm" data-act="x" aria-label="Close">✕</button></div>
+    <div class="db">${body}</div>${foot ? `<div class="df">${foot}</div>` : ''}`;
+  DACT.x ??= () => dlg.close();
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('.db input, .db select')?.focus(); // not the close button
+}
+function confirmBox(title, text, label, fn) {
+  modal(title, `<p>${text}</p>`, `<button class="btn" data-act="x">Cancel</button><button class="btn pri" data-act="ok">${label}</button>`,
+        {ok: async () => { await fn(); dlg.close(); }});
+}
+
+/* ---------- devices ---------- */
+async function vDevices() {
+  const list = await api('GET', '/devices');
+  ACT = {};
+  app.innerHTML = `<div class="head"><h1>Devices</h1><a class="btn pri" href="#/new">+ New device</a></div>` + (list.length
+    ? `<div class="grid">${list.map(d => `<a class="card" href="#/d/${d.id}">
+        <div class="row2"><b>${esc(d.name)}</b><span class="pill ${powerOn(d) ? 'on' : ''}">${powerText(d)}</span></div>
+        <span class="sub">${esc(d.room || 'No room')} · ${TYPE[d.type]}</span>
+        <span class="sub ${d.boundActions < d.totalActions ? 'warn' : ''}">${d.commands.length} buttons · ${d.boundActions}/${d.totalActions} actions set</span></a>`).join('')}</div>`
+    : `<div class="panel empty"><h2>No devices yet</h2><p class="sub">Add a device, scan the buttons of its remote, then choose what each HomeKit action sends.</p><a class="btn pri" href="#/new">Add a device</a></div>`);
+}
+
+async function vNew() {
+  ACT = {};
+  app.innerHTML = `<a class="sub" href="#/">← Devices</a><h1>New device</h1>
+  <form class="panel" id="nf">
+    <div class="f"><span class="sub">Shows up in the Home app as</span>
+      <div class="types">${Object.entries(TYPE).map(([k, l], i) => `<label><input type="radio" name="type" value="${k}" ${i ? '' : 'checked'}>${l}</label>`).join('')}</div></div>
+    <label class="f">Name<input class="in" name="name" required maxlength="48" placeholder="Living Room Fan"></label>
+    <label class="f">Room (optional)<input class="in" name="room" maxlength="48" placeholder="Living Room"></label>
+    <div class="row2"><span></span><button class="btn pri">Create and scan buttons</button></div>
+  </form>`;
+  $('#nf').onsubmit = guard(async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const d = await api('POST', '/devices', {name: f.get('name').trim(), room: f.get('room').trim(), type: f.get('type')});
+    S.scanNext = d.id; // open the scanner once the device page has rendered
+    location.hash = `#/d/${d.id}/buttons`;
+  });
+  $('[name=name]').focus();
+}
+
+/* ---------- one device ---------- */
+async function vDevice(id, tab) {
+  tab ||= 'actions';
+  const [specs, dev] = await Promise.all([types(), api('GET', '/devices/' + id)]);
+  S.dev = dev;
+  const acts = specs[dev.type];
+  const tabs = [['actions', 'Actions'], ['buttons', `Buttons (${dev.commands.length})`], ['settings', 'Settings']]
+    .map(([k, l]) => `<a href="#/d/${id}/${k}" class="${k === tab ? 'cur' : ''}">${l}</a>`).join('');
+  S.mount = null;
+  const body = {actions: actionsTab, buttons: buttonsTab, settings: settingsTab}[tab](dev, acts);
+  app.innerHTML = `<a class="sub" href="#/">← Devices</a>
+    <div class="head"><div><h1>${esc(dev.name)}</h1><p class="sub">${esc(dev.room || 'No room')} · ${TYPE[dev.type]} · Home shows it as <b>${powerText(dev)}</b></p></div></div>
+    <nav class="tabs">${tabs}</nav>${body}`;
+  S.mount?.();
+  if (S.scanNext === id) { S.scanNext = null; scan(); }
+}
+const reload = () => route();
+
+function summary(a, b) { // → [text, needsAttention, detail]
+  if (!b) return ['Not set', true];
+  if (a.kind === 'trigger') {
+    if (!b.steps?.length) return ['Not set', true];
+    if (b.steps.length === 1 && b.steps[0].repeat === 1) return [cmdName(b.steps[0].command), false];
+    return [`${b.steps.length} steps · ${fmtMs(dur(b.steps))}`, false, seqText(b.steps)];
+  }
+  if (b.mode === 'stepped') {
+    const ok = b.up && b.down;
+    return [ok ? `${cmdName(b.up)} / ${cmdName(b.down)}` : 'Choose up and down buttons', !ok, `${b.values[0]}–${b.values.at(-1)} ${a.unit} · ${b.values.length} levels`];
+  }
+  const ok = b.levels.length && b.levels.every(l => l.steps.length);
+  return [`${b.levels.length} levels`, !ok, b.levels.map(l => l.value).join(' · ') + ' ' + a.unit];
+}
+
+function actionsTab(dev, acts) {
+  ACT = {
+    edit: b => editAction(acts.find(a => a.key === b.dataset.k)),
+    run: async b => {
+      const k = b.dataset.k, inp = app.querySelector(`input[data-k="${k}"]`);
+      const r = await api('POST', `/devices/${dev.id}/actions/${k}`, inp ? {value: +inp.value} : {});
+      if (r.skipped) toast('Already in that state, nothing sent');
+      else { flash(); toast(`Sent ${r.presses} press${r.presses === 1 ? '' : 'es'}` + (r.appliedLevel != null ? ` · set to ${r.appliedLevel}` : '')); }
+      S.dev.state = r.state;
+    },
+  };
+  if (!dev.commands.length) return `<div class="panel empty"><h2>Scan the remote first</h2><p class="sub">Actions send buttons you have scanned.</p><a class="btn pri" href="#/d/${dev.id}/buttons">Scan buttons</a></div>`;
+  const on = dev.actions.powerOn?.steps, off = dev.actions.powerOff?.steps;
+  const toggle = on?.length === 1 && off?.length === 1 && on[0].command === off[0].command;
+  return `<div class="list">${acts.map(a => {
+    const b = dev.actions[a.key], [text, warn, detail] = summary(a, b);
+    const level = a.kind === 'level' ? `<input class="num" type="number" data-k="${a.key}" min="${a.min}" max="${a.max}" value="${dev.state.levels?.[a.key] ?? b?.levels?.at(-1)?.value ?? b?.values?.at(-1) ?? a.max}" aria-label="${esc(a.label)} value">` : '';
+    return `<div class="item"><button class="grow" data-act="edit" data-k="${a.key}"><b>${esc(a.label)}</b>
+      <span class="sub ${warn ? 'warn' : ''}">${esc(text)}</span>${detail ? `<span class="sub mono">${esc(detail)}</span>` : ''}</button>
+      ${warn ? '<span class="sub">›</span>' : `${level}<button class="btn sm" data-act="run" data-k="${a.key}" title="Run it as HomeKit would">Run</button>`}</div>`;
+  }).join('')}</div>
+  ${toggle && dev.skipMatchingState ? `<p class="note"><b>${esc(cmdName(on[0].command))}</b> is a toggle, so RedBridge only sends it when the state in Home differs. If they get out of sync, fix the state under Settings.</p>` : ''}`;
+}
+
+/* ---------- action editor ---------- */
+const newStep = wait => ({command: S.dev.commands[0].id, repeat: 1, waitMs: wait});
+const cmdOptions = sel => S.dev.commands.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+function stepsHtml(steps, l) {
+  return `<div class="steps">${steps.map((s, i) => `<div class="step" data-l="${l}" data-i="${i}">
+    <select class="in" data-f="command" aria-label="Button">${cmdOptions(s.command)}</select>
+    <label>×<input class="num" type="number" data-f="repeat" min="1" max="30" value="${s.repeat}" aria-label="Presses"></label>
+    <label>then wait<input class="num" type="number" data-f="waitMs" min="0" max="10000" step="50" value="${s.waitMs}" aria-label="Wait in ms">ms</label>
+    <span class="ops"><button data-act="mv" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button data-act="mv" data-d="1" ${i < steps.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button data-act="rm" aria-label="Remove">✕</button></span>
+  </div>`).join('')}<button class="btn sm" data-act="add" data-l="${l}" style="justify-self:start">+ Add step</button></div>`;
+}
+
+function editAction(a) {
+  const cur = S.dev.actions[a.key];
+  let d; // working copy
+  if (a.kind === 'trigger') d = {steps: structuredClone(cur?.steps ?? [newStep(0)])};
+  else if (cur?.mode === 'stepped') d = {mode: 'stepped', levels: cur.values.map(v => ({value: v, steps: []})), up: cur.up, down: cur.down, stepWaitMs: cur.stepWaitMs, resetFirst: cur.resetFirst};
+  else d = {mode: 'perLevel', levels: structuredClone(cur?.levels ?? a.defaults.map(v => ({value: v, steps: []}))), up: '', down: '', stepWaitMs: 300, resetFirst: true};
+
+  const stepsOf = l => l === '' ? d.steps : d.levels[+l].steps;
+  const total = () => a.kind === 'trigger' && dur(d.steps) > PRESS_MS ? `Takes about ${fmtMs(dur(d.steps))}` : '';
+  const levelRange = () => { const v = d.levels.map(l => l.value); return {min: v[0], max: v.at(-1), step: v.length > 1 ? v[1] - v[0] : 1}; };
+
+  function render() {
+    let body;
+    if (a.kind === 'trigger') {
+      body = `<p class="sub">Presses run top to bottom. Add a wait after buttons that open a menu so the device keeps up.</p>${stepsHtml(d.steps, '')}`;
+    } else {
+      body = `<div class="seg">${[['perLevel', 'A sequence per level'], ['stepped', 'Step up / down']].map(([m, l]) => `<button data-act="mode" data-m="${m}" class="${d.mode === m ? 'cur' : ''}">${l}</button>`).join('')}</div>`;
+      if (d.mode === 'perLevel') {
+        body += `<p class="sub">The Home slider snaps to the nearest level and sends its presses. Use this when the ${esc(a.label.toLowerCase())} is set through a menu or has a button per level.</p>
+        ${d.levels.map((l, i) => `<details ${l.steps.length ? '' : 'open'}><summary><input class="num" type="number" data-lv="${i}" min="${a.min}" max="${a.max}" value="${l.value}" aria-label="Level"> ${esc(a.unit)}
+          <span class="sub ${l.steps.length ? '' : 'warn'}" style="flex:1">${l.steps.length ? esc(seqText(l.steps)) : 'No presses yet'}</span>
+          <button class="btn ghost sm" data-act="test" data-l="${i}">Test</button><button class="btn ghost sm" data-act="rmlvl" data-l="${i}" aria-label="Remove level">✕</button></summary>
+          ${stepsHtml(l.steps, i)}</details>`).join('')}
+        <button class="btn sm" data-act="addlvl" style="justify-self:start">+ Add level</button>`;
+      } else {
+        const r = levelRange();
+        body += `<p class="sub">RedBridge presses up or down the difference from the level Home last set.</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <label class="f">Up button<select class="in" data-sf="up"><option value="">Choose…</option>${cmdOptions(d.up)}</select></label>
+          <label class="f">Down button<select class="in" data-sf="down"><option value="">Choose…</option>${cmdOptions(d.down)}</select></label></div>
+        <div class="row2"><label class="f">From<input class="in num" type="number" data-rg="min" value="${r.min}"></label>
+          <label class="f">To<input class="in num" type="number" data-rg="max" value="${r.max}"></label>
+          <label class="f">Step<input class="in num" type="number" data-rg="step" min="1" value="${r.step}"></label>
+          <label class="f">Wait (ms)<input class="in num" type="number" data-sf="stepWaitMs" min="0" step="50" value="${d.stepWaitMs}"></label></div>
+        <span class="sub">${d.levels.length} levels: ${d.levels.map(l => l.value).join(', ')} ${esc(a.unit)}</span>
+        <label class="chk"><input type="checkbox" data-sf="resetFirst" ${d.resetFirst ? 'checked' : ''}><span><b>Start from the lowest level every time</b><br><span class="sub">Presses down ${d.levels.length - 1}× first, then up to the target. Slower, but stays right if someone used the physical remote.</span></span></label>`;
+      }
+    }
+    modal(a.label, body, `<span class="sub" id="tot">${total()}</span>${cur ? '<button class="btn danger" data-act="clear">Clear</button>' : ''}
+      ${a.kind === 'trigger' ? '<button class="btn" data-act="test" data-l="">Test</button>' : ''}<button class="btn pri" data-act="save">Save</button>`, H);
+  }
+
+  async function save(binding) {
+    S.dev = await api('PATCH', '/devices/' + S.dev.id, {actions: {...S.dev.actions, [a.key]: binding}});
+    dlg.close(); toast('Saved'); reload();
+  }
+  function build() {
+    if (a.kind === 'trigger') return d.steps.length ? {steps: d.steps} : null;
+    const levels = [...d.levels].sort((x, y) => x.value - y.value);
+    if (d.mode === 'stepped') return {mode: 'stepped', values: levels.map(l => l.value), up: d.up, down: d.down, stepWaitMs: d.stepWaitMs, resetFirst: d.resetFirst};
+    return {mode: 'perLevel', levels};
+  }
+  const H = {
+    add: b => { const s = stepsOf(b.dataset.l); if (!S.dev.commands.length) return; s.push(newStep(s.length ? 250 : 0)); render(); },
+    rm: b => { const el = b.closest('.step'); stepsOf(el.dataset.l).splice(+el.dataset.i, 1); render(); },
+    mv: b => { const el = b.closest('.step'), s = stepsOf(el.dataset.l), i = +el.dataset.i, j = i + +b.dataset.d; [s[i], s[j]] = [s[j], s[i]]; render(); },
+    mode: b => { d.mode = b.dataset.m; render(); },
+    addlvl: () => { const last = d.levels.at(-1)?.value ?? a.min; d.levels.push({value: Math.min(a.max, last + (a.unit === '%' ? 10 : 1)), steps: []}); render(); },
+    rmlvl: b => { if (d.levels.length > 1) { d.levels.splice(+b.dataset.l, 1); render(); } },
+    test: async b => {
+      const steps = stepsOf(b.dataset.l);
+      if (!steps.length) return toast('Add a step first', true);
+      await api('POST', `/devices/${S.dev.id}/test`, {steps}); flash(); toast(`Sent · about ${fmtMs(dur(steps))}`);
+    },
+    clear: () => save(null),
+    save: () => save(build()),
+  };
+  dlg.oninput = e => {
+    const t = e.target, step = t.closest('.step');
+    if (step) { const s = stepsOf(step.dataset.l)[+step.dataset.i], f = t.dataset.f; s[f] = f === 'command' ? t.value : Math.max(0, +t.value || 0); }
+    else if (t.dataset.lv) d.levels[+t.dataset.lv].value = +t.value;
+    else if (t.dataset.sf) d[t.dataset.sf] = t.type === 'checkbox' ? t.checked : t.tagName === 'SELECT' ? t.value : +t.value;
+    else if (t.dataset.rg) { // regenerate stepped levels from range
+      const r = {...levelRange(), [t.dataset.rg]: +t.value};
+      if (r.step >= 1 && r.max >= r.min && (r.max - r.min) / r.step <= 100) {
+        d.levels = []; for (let v = r.min; v <= r.max; v += r.step) d.levels.push({value: v, steps: []});
+        const sub = dlg.querySelector('.db > span.sub'); if (sub) sub.textContent = `${d.levels.length} levels: ${d.levels.map(l => l.value).join(', ')} ${a.unit}`;
+      }
+      return;
+    }
+    const tot = $('#tot'); if (tot) tot.textContent = total();
+  };
+  render();
+}
+
+/* ---------- buttons & scanning ---------- */
+function buttonsTab(dev) {
+  ACT = {
+    scan: () => scan(),
+    send: async b => { await api('POST', `/devices/${dev.id}/commands/${b.dataset.c}/send`); flash(); toast('Sent ' + cmdName(b.dataset.c)); },
+    rename: b => {
+      const c = dev.commands.find(x => x.id === b.dataset.c);
+      modal('Rename button', `<label class="f">Name<input class="in" id="rn" maxlength="48" value="${esc(c.name)}"></label>`,
+        `<button class="btn" data-act="x">Cancel</button><button class="btn pri" data-act="ok">Save</button>`,
+        {ok: async () => { await api('PATCH', `/devices/${dev.id}/commands/${c.id}`, {name: $('#rn').value.trim()}); dlg.close(); reload(); }});
+      $('#rn').select();
+    },
+    del: b => confirmBox('Delete button?', `“${esc(cmdName(b.dataset.c))}” will be removed. Scan it again to get it back.`, 'Delete',
+      async () => { await api('DELETE', `/devices/${dev.id}/commands/${b.dataset.c}`); reload(); }),
+  };
+  return `<div class="head"><p class="sub">Hold the remote 10–30 cm from RedBridge and press each button you need.</p><button class="btn pri" data-act="scan">+ Scan button</button></div>` +
+    (dev.commands.length ? `<div class="list">${dev.commands.map(c => `<div class="item">
+      <button class="grow" data-act="rename" data-c="${c.id}" title="Rename"><b>${esc(c.name)}</b><span class="sub mono">${esc(sigText(c.signal))}</span>
+      <span class="sub">${c.usedBy.length ? 'Used by ' + esc(c.usedBy.join(', ')) : 'Not used yet'}</span></button>
+      <button class="btn sm" data-act="send" data-c="${c.id}">Send</button>
+      <button class="btn ghost sm" data-act="del" data-c="${c.id}" ${c.usedBy.length ? 'disabled title="Used by an action"' : ''} aria-label="Delete">✕</button></div>`).join('')}</div>`
+    : `<div class="panel empty"><h2>No buttons yet</h2><p class="sub">Scan Power first, then the buttons the actions need.</p></div>`);
+}
+
+function waveSvg(t) {
+  const total = t.reduce((a, b) => a + b, 0), W = 600; let x = 0, p = 'M0 36';
+  t.forEach((v, i) => { const y = i % 2 ? 36 : 4; p += `L${x.toFixed(1)} ${y}`; x += v / total * W; p += `L${x.toFixed(1)} ${y}`; });
+  return `<svg class="wave" viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true"><path d="${p}L${W} 36" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function scan() {
+  const dev = S.dev; let cap = null, ctl = null, saved = 0;
+  const listening = () => modal('Scan a button', `<div class="listen"><div class="pulse"></div><b>Press a button on the remote</b>
+    <span class="sub">Point it at RedBridge and press once.</span></div>`, `<button class="btn" data-act="x">Done</button>`, H);
+  function captured() {
+    const used = new Set(dev.commands.map(c => c.name)), sugg = (NAMES[dev.type] || []).filter(n => !used.has(n));
+    const dup = cap.signal.protocol === 'nec' && dev.commands.find(c => c.signal.code === cap.signal.code);
+    const clean = cap.framesMatching === cap.framesSeen;
+    modal('Scan a button', `${waveSvg(cap.frame)}
+      <div class="row2"><span class="mono">${esc(sigText({...cap.signal, length: cap.frame.length}))}</span>
+        <span class="sub ${clean ? '' : 'warn'}">${cap.framesMatching}/${cap.framesSeen} frames match</span></div>
+      ${clean ? '' : '<p class="note">The repeats did not all match. Scan again, closer to RedBridge, if the button does not work.</p>'}
+      ${dup ? `<p class="note">Already saved as <b>${esc(dup.name)}</b>.</p>` : ''}
+      <label class="f">Button name<input class="in" id="bn" maxlength="48" placeholder="${esc(sugg[0] || 'Power')}"></label>
+      ${sugg.length ? `<div class="chips">${sugg.map(n => `<button data-act="name" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}`,
+      `<button class="btn" data-act="again">Scan again</button><button class="btn" data-act="save">Save</button><button class="btn pri" data-act="next">Save and scan next</button>`, H);
+    $('#bn').focus();
+  }
+  async function listen() {
+    cap = null; listening();
+    ctl = new AbortController();
+    // Short polls so closing the dialog frees the server within a few seconds.
+    for (;;) {
+      try { cap = await api('POST', '/ir/learn', {timeoutMs: 4000}, ctl.signal); break; }
+      catch (e) { if (e.name === 'AbortError' || !dlg.open) return; if (e.code !== 'timeout') throw e; }
+    }
+    captured();
+  }
+  async function store(next) {
+    const name = $('#bn').value.trim() || $('#bn').placeholder;
+    S.dev = await api('POST', `/devices/${dev.id}/commands`, {name, signal: cap.signal});
+    dev.commands = S.dev.commands; saved++;
+    toast('Saved ' + name);
+    if (next) await listen(); else dlg.close();
+  }
+  const H = {
+    name: b => { $('#bn').value = b.dataset.n; },
+    again: () => listen(), save: () => store(false), next: () => store(true),
+    onclose: () => { ctl?.abort(); if (saved) reload(); },
+  };
+  dlg.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'bn') { e.preventDefault(); guard(store)(true); } };
+  guard(listen)();
+}
+
+/* ---------- settings ---------- */
+function settingsTab(dev, acts) {
+  const has = k => acts.some(a => a.key === k);
+  const levels = acts.filter(a => a.kind === 'level');
+  const modes = ['modeCool', 'modeHeat', 'modeAuto'].filter(has), inputs = ['input1', 'input2', 'input3', 'input4'].filter(has);
+  const opt = (list, sel) => `<option value="">Unknown</option>` + list.map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(acts.find(a => a.key === k).label)}</option>`).join('');
+  ACT = {
+    del: () => confirmBox('Remove device?', `${esc(dev.name)} disappears from the Home app, with its ${dev.commands.length} buttons and any automations that use it.`, 'Remove',
+      async () => { await api('DELETE', '/devices/' + dev.id); location.hash = '#/'; toast('Removed'); }),
+  };
+  S.mount = () => {
+    $('#sf').onsubmit = guard(async e => {
+      e.preventDefault(); const f = new FormData(e.target);
+      await api('PATCH', '/devices/' + dev.id, {name: f.get('name').trim(), room: f.get('room').trim(), skipMatchingState: f.has('skip'), frameRepeat: +f.get('rep')});
+      toast('Saved'); reload();
+    });
+    $('#st').onsubmit = guard(async e => {
+      e.preventDefault(); const f = new FormData(e.target), s = {...dev.state, levels: {...dev.state.levels}};
+      s[dev.type === 'windowCovering' ? 'open' : 'on'] = f.get('power') === '1';
+      if (f.has('swing')) s.swing = f.get('swing') === '1';
+      if (modes.length) s.mode = f.get('mode') || null;
+      if (inputs.length) s.input = f.get('input') || null;
+      levels.forEach(a => { const v = f.get('l_' + a.key); if (v === '') delete s.levels[a.key]; else s.levels[a.key] = +v; });
+      await api('PUT', `/devices/${dev.id}/state`, s); toast('State updated, nothing was sent'); reload();
+    });
+  };
+  const pw = dev.type === 'windowCovering' ? ['Open', 'Closed'] : ['On', 'Off'];
+  return `<form class="panel" id="sf"><h2>Device</h2>
+    <label class="f">Name<input class="in" name="name" required maxlength="48" value="${esc(dev.name)}"></label>
+    <label class="f">Room<input class="in" name="room" maxlength="48" value="${esc(dev.room)}"></label>
+    <label class="chk"><input type="checkbox" name="skip" ${dev.skipMatchingState ? 'checked' : ''}><span><b>Skip presses that match the current state</b><br><span class="sub">Needed when one button toggles on and off.</span></span></label>
+    <label class="f">Send each IR frame<select class="in" name="rep">${[1, 2, 3].map(n => `<option ${dev.frameRepeat === n ? 'selected' : ''} value="${n}">${n}× ${n === 1 ? '(default)' : '(for devices that miss presses)'}</option>`).join('')}</select></label>
+    <div class="row2"><span></span><button class="btn pri">Save</button></div></form>
+  <form class="panel" id="st"><div><h2>Current state</h2><p class="sub">IR can't report back, so Home shows what RedBridge last sent. If someone used the physical remote, set what the device is really doing. Nothing is sent.</p></div>
+    <label class="f">Power<select class="in" name="power"><option value="1" ${powerOn(dev) ? 'selected' : ''}>${pw[0]}</option><option value="0" ${powerOn(dev) ? '' : 'selected'}>${pw[1]}</option></select></label>
+    ${has('swingOn') ? `<label class="f">Swing<select class="in" name="swing"><option value="1" ${dev.state.swing ? 'selected' : ''}>On</option><option value="0" ${dev.state.swing ? '' : 'selected'}>Off</option></select></label>` : ''}
+    ${modes.length ? `<label class="f">Mode<select class="in" name="mode">${opt(modes, dev.state.mode)}</select></label>` : ''}
+    ${inputs.length ? `<label class="f">Input<select class="in" name="input">${opt(inputs, dev.state.input)}</select></label>` : ''}
+    ${levels.map(a => `<label class="f">${esc(a.label)} (${esc(a.unit)})<input class="in" type="number" name="l_${a.key}" min="${a.min}" max="${a.max}" placeholder="Unknown" value="${dev.state.levels?.[a.key] ?? ''}"></label>`).join('')}
+    <div class="row2"><span></span><button class="btn">Update state</button></div></form>
+  <div class="panel"><div class="row2"><div><h2>Remove device</h2><p class="sub">Also removes it from the Home app.</p></div><button class="btn danger" data-act="del">Remove</button></div></div>`;
+}
+
+/* ---------- QR code (for the HomeKit setup payload) ----------
+   Minimal encoder: alphanumeric mode, error correction level M, versions 1-4.
+   A HomeKit payload ("X-HM://" + 9 + 4 chars) is 20 characters, which fits version 1. */
+function qrMatrix(text) {
+  const ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  if ([...text].some(c => !ALNUM.includes(c))) return null;
+  // [data codewords, EC codewords per block, blocks] for level M
+  const V = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2]];
+  const ver = [1, 2, 3, 4].find(v => 13 + 11 * Math.ceil(text.length / 2) <= V[v][0] * 8);
+  if (!ver) return null;
+  const [nData, nEc, nBlocks] = V[ver], size = 17 + 4 * ver;
+
+  // Data bits: mode 0010, 9-bit count, pairs as 11 bits, terminator, padding.
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(2, 4); put(text.length, 9);
+  for (let i = 0; i < text.length; i += 2) {
+    const a = ALNUM.indexOf(text[i]);
+    if (i + 1 < text.length) put(a * 45 + ALNUM.indexOf(text[i + 1]), 11); else put(a, 6);
+  }
+  put(0, Math.min(4, nData * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let pad = 0xEC; data.length < nData; pad ^= 0xEC ^ 0x11) data.push(pad);
+
+  // Reed-Solomon over GF(256), polynomial 0x11D.
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const div = new Array(nEc).fill(0); div[nEc - 1] = 1;
+  for (let i = 0, root = 1; i < nEc; i++, root = mul(root, 2))
+    for (let j = 0; j < nEc; j++) { div[j] = mul(div[j], root); if (j + 1 < nEc) div[j] ^= div[j + 1]; }
+  const ecOf = block => { const r = new Array(nEc).fill(0); for (const b of block) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); } return r; };
+  const per = nData / nBlocks, blocks = [];
+  for (let b = 0; b < nBlocks; b++) blocks.push(data.slice(b * per, (b + 1) * per));
+  const ecs = blocks.map(ecOf), stream = [];
+  for (let i = 0; i < per; i++) blocks.forEach(b => stream.push(b[i]));
+  for (let i = 0; i < nEc; i++) ecs.forEach(e => stream.push(e[i]));
+
+  // Function patterns.
+  const M = Array.from({length: size}, () => new Array(size).fill(false));
+  const F = Array.from({length: size}, () => new Array(size).fill(false));
+  const set = (x, y, dark) => { M[y][x] = dark; F[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+    }
+  if (ver > 1) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+    set(size - 7 + dx, size - 7 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  const drawFormat = mask => {
+    const d = mask; let r = d; // level M = 00
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const f = ((d << 10) | r) ^ 0x5412, bit = i => ((f >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, true);
+  };
+  drawFormat(0); // reserve the format areas
+
+  // Data in the zigzag order; leftover remainder bits stay light.
+  for (let right = size - 1, i = 0; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+      if (!F[y][x] && i < stream.length * 8) { M[y][x] = ((stream[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+  }
+
+  // Pick the mask with the lowest penalty (runs, 2x2 blocks, finder look-alikes, balance).
+  const masks = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x, y) => x % 3, (x, y) => (x + y) % 3,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2, (x, y) => x * y % 2 + x * y % 3,
+    (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const apply = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && masks[m](x, y) === 0) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    const line = get => { let run = 1, s = ''; for (let i = 0; i < size; i++) { s += get(i) ? 1 : 0; if (i && get(i) === get(i - 1)) { if (++run === 5) p += 3; else if (run > 5) p++; } else run = 1; }
+      p += 40 * ((s.match(/(?=10111010000|00001011101)/g) || []).length); };
+    for (let k = 0; k < size; k++) { line(i => M[k][i]); line(i => M[i][k]); }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      dark += M[y][x];
+      if (x < size - 1 && y < size - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3;
+    }
+    return p + 10 * Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size));
+  };
+  let best = 0, bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    apply(m); drawFormat(m);
+    const s = penalty(); if (s < bestScore) { bestScore = s; best = m; }
+    apply(m); // undo (XOR)
+  }
+  apply(best); drawFormat(best);
+  return M;
+}
+
+function qrSvg(text) {
+  const M = qrMatrix(text);
+  if (!M) return '';
+  const n = M.length, q = 4; let d = '';
+  M.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg class="qr" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" role="img" aria-label="HomeKit setup QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+/* ---------- bridge ---------- */
+async function vBridge() {
+  const b = await api('GET', '/bridge'), hk = b.homekit;
+  ACT = {};
+  const code = hk.setupCode;
+  app.innerHTML = `<h1>Bridge</h1>
+  <div class="panel"><div class="row2"><h2>HomeKit</h2><span class="pill ${hk.pairedControllers ? 'on' : ''}">${!hk.running ? 'Not running' : hk.pairedControllers ? 'Paired' : 'Not paired'}</span></div>
+    ${code ? `<div class="pair">${qrSvg(hk.setupPayload || '')}<div><p>In the Home app tap <b>+</b> → <b>Add Accessory</b> and scan this code.</p>
+      <p class="sub">Or tap <b>More options…</b>, choose ${esc(b.name)}, and enter:</p><div class="code">${esc(code)}</div></div></div>`
+           : hk.running ? `<p class="sub">Added to Home. To move it to another Home, remove it from the Home app first.</p>` : `<p class="warn">HomeKit did not start. Check the serial log.</p>`}
+  </div>
+  <div class="panel"><h2>Device</h2><dl>
+    <dt>Address</dt><dd>${esc(b.hostname)}.local · ${esc(b.ip || 'offline')}</dd>
+    <dt>Wi-Fi signal</dt><dd>${b.rssi} dBm</dd><dt>Firmware</dt><dd class="mono">${esc(b.firmware)}</dd>
+    <dt>Free memory</dt><dd>${Math.round(b.freeHeap / 1024)} KB</dd>
+    <dt>IR receiver / emitter</dt><dd>GPIO ${b.rxGpio} / GPIO ${b.txGpio}</dd></dl></div>`;
+}
+
+route();
+</script>
 </body>
 </html>

@@ -15,8 +15,8 @@
 #include "sdkconfig.h"
 #include "wifi.hpp"
 
-extern const char kIndexHtmlStart[] asm("_binary_index_html_start");
-extern const char kIndexHtmlEnd[] asm("_binary_index_html_end");
+extern const char kIndexGzStart[] asm("_binary_index_html_gz_start");
+extern const char kIndexGzEnd[] asm("_binary_index_html_gz_end");
 
 namespace rb {
 namespace {
@@ -148,8 +148,26 @@ Ptr typesJson()
     return root;
 }
 
+/// Strong validator for the embedded page: FNV-1a of its bytes, computed once.
+const std::string& indexEtag()
+{
+    static const std::string etag = [] {
+        std::uint32_t h = 2166136261U;
+        for (const char* p = kIndexGzStart; p != kIndexGzEnd; ++p) {
+            h = (h ^ static_cast<std::uint8_t>(*p)) * 16777619U;
+        }
+        return std::format("\"{:08x}\"", h);
+    }();
+    return etag;
+}
+
+enum class Detail : std::uint8_t {
+    Summary, ///< For lists: drops raw IR timings, which can be hundreds of numbers per button.
+    Full,
+};
+
 /// Device JSON plus fields only the UI needs.
-Ptr deviceJson(const Device& d)
+Ptr deviceJson(const Device& d, Detail detail = Detail::Full)
 {
     Ptr obj = json::toJson(d);
     cJSON_AddNumberToObject(obj.get(), "boundActions", static_cast<double>(d.boundActionCount()));
@@ -162,6 +180,13 @@ Ptr deviceJson(const Device& d)
         cJSON* usedBy = cJSON_AddArrayToObject(c, "usedBy");
         for (const std::string_view label : d.actionsUsing(cJSON_GetObjectItem(c, "id")->valuestring)) {
             cJSON_AddItemToArray(usedBy, cJSON_CreateString(std::string(label).c_str()));
+        }
+        cJSON* signal = cJSON_GetObjectItem(c, "signal");
+        if (cJSON* timings = cJSON_GetObjectItem(signal, "timings"); timings != nullptr) {
+            cJSON_AddNumberToObject(signal, "length", cJSON_GetArraySize(timings));
+            if (detail == Detail::Summary) {
+                cJSON_DeleteItemFromObject(signal, "timings");
+            }
         }
     }
     return obj;
@@ -214,8 +239,18 @@ WebApi::~WebApi()
 
 esp_err_t WebApi::onIndex(httpd_req_t* req)
 {
+    // Revalidate every load, but answer with an empty 304 when the page has not changed.
+    char ifNoneMatch[16] = {};
+    if (httpd_req_get_hdr_value_str(req, "If-None-Match", ifNoneMatch, sizeof(ifNoneMatch)) == ESP_OK &&
+        indexEtag() == ifNoneMatch) {
+        httpd_resp_set_status(req, "304 Not Modified");
+        return httpd_resp_send(req, nullptr, 0);
+    }
     httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, kIndexHtmlStart, kIndexHtmlEnd - kIndexHtmlStart - 1);
+    httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+    httpd_resp_set_hdr(req, "ETag", indexEtag().c_str());
+    return httpd_resp_send(req, kIndexGzStart, kIndexGzEnd - kIndexGzStart);
 }
 
 esp_err_t WebApi::onApi(httpd_req_t* req)
@@ -249,8 +284,14 @@ esp_err_t WebApi::route(httpd_req_t* req)
         HomeKitBridge* bridge = homekit_.load();
         cJSON_AddBoolToObject(hk, "running", bridge != nullptr);
         if (bridge != nullptr) {
-            cJSON_AddNumberToObject(hk, "pairedControllers", bridge->pairedControllers());
-            cJSON_AddStringToObject(hk, "setupPayload", bridge->setupPayload().c_str());
+            const int paired = bridge->pairedControllers();
+            cJSON_AddNumberToObject(hk, "pairedControllers", paired);
+            // Anyone on the LAN can read this API, so only reveal the code while there is
+            // nothing to protect yet. Once paired, it is in the serial log only.
+            if (paired == 0) {
+                cJSON_AddStringToObject(hk, "setupCode", bridge->setupCode().c_str());
+                cJSON_AddStringToObject(hk, "setupPayload", bridge->setupPayload().c_str());
+            }
         }
         return sendJson(req, *body);
     }
@@ -281,7 +322,7 @@ esp_err_t WebApi::route(httpd_req_t* req)
     if (is(HTTP_GET, {"devices"})) {
         Ptr list(cJSON_CreateArray());
         for (const Device& d : registry_.list()) {
-            cJSON_AddItemToArray(list.get(), deviceJson(d).release());
+            cJSON_AddItemToArray(list.get(), deviceJson(d, Detail::Summary).release());
         }
         return sendJson(req, *list);
     }

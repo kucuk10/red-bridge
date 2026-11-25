@@ -34,6 +34,7 @@ public:
     void onRegistryChange(DeviceRegistry::Change change, const Device& device);
 
     [[nodiscard]] int pairedControllers() const;
+    [[nodiscard]] const std::string& setupCode() const { return config_.setupCode; }
     /// The "X-HM://..." payload to encode in the pairing QR code.
     [[nodiscard]] std::string setupPayload() const;
 
