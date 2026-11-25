@@ -1,0 +1,139 @@
+dependencies:
+  esp_hap_apple_profiles:
+    component_hash: d65969412a7b2666eae98c30ccece75e3ab37b5382b023fc81923d09c6f41a1d
+    dependencies: []
+    source:
+      git: https://github.com/espressif/esp-homekit-sdk.git
+      path: components/homekit/esp_hap_apple_profiles
+      type: git
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+  esp_hap_core:
+    component_hash: 508182beb0fa2dd54f2424a192e325fcd279cce2ebe4d4f6d65c821401a39e62
+    dependencies:
+    - name: espressif/json_generator
+      version: ^2.1.0
+    - name: espressif/json_parser
+      version: ^2.0.0
+    - name: espressif/libsodium
+      rules:
+      - if: idf_version >=5.0
+      version: ~1.0.20
+    - name: espressif/mdns
+      rules:
+      - if: idf_version >=5.0
+    source:
+      git: https://github.com/espressif/esp-homekit-sdk.git
+      path: components/homekit/esp_hap_core
+      type: git
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+  esp_hap_platform:
+    component_hash: ef7eb9e38d37fdf8296757c02a12434c9dedd3b014be463b3852f1a5c1b8ef0e
+    dependencies: []
+    source:
+      git: https://github.com/espressif/esp-homekit-sdk.git
+      path: components/homekit/esp_hap_platform
+      type: git
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+  espressif/cjson:
+    component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.7.19~2
+  espressif/jsmn:
+    component_hash: 9b2f6ba1e0fdac1a25e8f1b5a03bfbc8069b43980c62bba225d521ee6cefc6d0
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.3'
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.2.0
+  espressif/json_generator:
+    component_hash: 7433f3e206d8ed81dc8335b77710a5186f36c9e8c8b5375b277d6f2b9b430496
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 2.1.0
+  espressif/json_parser:
+    component_hash: 7a764bd9a057cacc93ccabefeca4cdc6ae558790582af9a639acdd015d5103ae
+    dependencies:
+    - name: espressif/jsmn
+      registry_url: https://components.espressif.com
+      require: private
+      rules:
+      - if: idf_version >=5.0
+      version: ~1.2
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 2.0.0
+  espressif/libsodium:
+    component_hash: d4066b373fc6d4c5196db42aeea7faef4ac7f3080af96c2b74e2476c08b78dc1
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.2'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.0.22~1
+  espressif/mdns:
+    component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.15.1
+  hkdf-sha:
+    component_hash: 2840edd74bb911ffd6b11723093c887a566a74fb114a5b696a2fe51beb1f4f69
+    dependencies: []
+    source:
+      git: https://github.com/espressif/esp-homekit-sdk.git
+      path: components/homekit/hkdf-sha
+      type: git
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+  idf:
+    source:
+      type: idf
+    version: 6.1.1
+  joltwallet/littlefs:
+    component_hash: f633efcd615b58206ec1b131591f7fc5b212716603ebc24697900aab71e9d3bd
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.23.3
+  mu_srp:
+    component_hash: 7caed9ee32eeb47b5d59a5f9268fdd4ab27ffb0e43b5891ff277deb80c2308e3
+    dependencies: []
+    source:
+      git: https://github.com/espressif/esp-homekit-sdk.git
+      path: components/homekit/mu_srp
+      type: git
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+direct_dependencies:
+- esp_hap_apple_profiles
+- esp_hap_core
+- esp_hap_platform
+- espressif/cjson
+- espressif/mdns
+- hkdf-sha
+- idf
+- joltwallet/littlefs
+- mu_srp
+manifest_hash: 332756b00b97a88f2368cd3c25e9fa2d095dcfc3e0377f916b2d45d177e22a6d
+target: esp32
+version: 3.0.0

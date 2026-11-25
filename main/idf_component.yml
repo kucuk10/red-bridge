@@ -1,0 +1,22 @@
+dependencies:
+  idf: ">=6.0"
+  espressif/mdns: "^1.8.0"
+  joltwallet/littlefs: "^1.20.0"
+
+  # esp-homekit-sdk is not in the registry; pin the commit that added ESP-IDF 6 support.
+  esp_hap_core: &homekit
+    git: https://github.com/espressif/esp-homekit-sdk.git
+    path: components/homekit/esp_hap_core
+    version: 3b1229f99476cb720f4117a9fd733bb29b0560ab
+  esp_hap_apple_profiles:
+    <<: *homekit
+    path: components/homekit/esp_hap_apple_profiles
+  esp_hap_platform:
+    <<: *homekit
+    path: components/homekit/esp_hap_platform
+  hkdf-sha:
+    <<: *homekit
+    path: components/homekit/hkdf-sha
+  mu_srp:
+    <<: *homekit
+    path: components/homekit/mu_srp
