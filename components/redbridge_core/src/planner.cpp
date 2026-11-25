@@ -168,15 +168,6 @@ Result<Plan> planLevel(const Device& d, ActionId action, int value)
 
 } // namespace
 
-std::uint32_t Plan::durationMs(std::uint32_t perPressMs) const
-{
-    std::uint32_t total = 0;
-    for (const Press& press : presses) {
-        total += perPressMs + press.waitMs;
-    }
-    return total;
-}
-
 Result<std::vector<Press>> expand(const Device& device, const Sequence& sequence)
 {
     std::vector<Press> out;

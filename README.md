@@ -78,7 +78,6 @@ main/
   web/index.html    The setup UI, gzipped into the firmware at build time.
   wifi, setup_info  Station connection with backoff; per-unit HomeKit setup code.
 test/host/          doctest unit tests for redbridge_core.
-docs/mockups/       Clickable UI mockup.
 ```
 
 ## How actions work

@@ -42,8 +42,6 @@ struct Plan {
     std::optional<int> appliedLevel;
     /// True when the request was skipped because the state already matched.
     bool skipped = false;
-
-    [[nodiscard]] std::uint32_t durationMs(std::uint32_t perPressMs) const;
 };
 
 /// Works out which IR presses fulfil `request`, given the device's bindings and assumed state.
