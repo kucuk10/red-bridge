@@ -1,0 +1,38 @@
+[package]
+name = "redbridge"
+version = "0.1.0"
+edition = "2024"
+description = "ESP32 firmware that puts IR-controlled appliances into Apple HomeKit."
+publish = false
+rust-version = "1.88"
+
+[[bin]]
+name = "redbridge"
+harness = false # no test harness on the ESP32; host tests live in ../core
+
+[profile.release]
+opt-level = "s"
+debug = true # symbols only; not flashed
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+redbridge-core = { path = "../core" }
+esp-idf-svc = "0.54"
+log = "0.4"
+serde_json = { version = "1", features = ["preserve_order"] }
+toml-cfg = "0.2"
+
+[build-dependencies]
+embuild = "0.33"
+flate2 = "1"
+
+# ESP-IDF components beyond the defaults (esp-homekit-sdk, LittleFS, mDNS) come from
+# components/redbridge_deps/idf_component.yml; the ESP-IDF component manager fetches them.
+# Their C APIs are bound from src/ffi.h into `esp_idf_svc::sys::ffi`.
+[[package.metadata.esp-idf-sys.extra_components]]
+component_dirs = ["components/redbridge_deps"]
+bindings_header = "src/ffi.h"
+bindings_module = "ffi"

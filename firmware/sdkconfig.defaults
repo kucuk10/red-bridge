@@ -1,0 +1,35 @@
+# Target
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+# Resolved against esp-idf-sys's generated project, target/<triple>/<profile>/build/esp-idf-sys-*/out/,
+# six levels below this folder.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="../../../../../../partitions.csv"
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Rust's std needs more stack than C: main runs the whole boot sequence, and every
+# std::thread (IR executor, Wi-Fi reconnect) is a pthread.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=6144
+CONFIG_ESP_TIMER_TASK_STACK_SIZE=6144
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+
+# HomeKit (esp-homekit-sdk). HAP gets its own port; the setup UI owns port 80.
+CONFIG_HAP_HTTP_SERVER_PORT=5556
+CONFIG_HAP_HTTP_MAX_OPEN_SOCKETS=8
+CONFIG_MBEDTLS_HARDWARE_MPI=y
+CONFIG_MBEDTLS_HKDF_C=y
+
+# Networking: HAP sockets + setup UI + mDNS
+CONFIG_LWIP_MAX_SOCKETS=20
+CONFIG_LWIP_SO_REUSE=y
+CONFIG_LWIP_MAX_ACTIVE_TCP=16
+CONFIG_LWIP_MAX_LISTENING_TCP=16
+CONFIG_HTTPD_MAX_URI_LEN=256
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+
+# HAP's pairing (SRP) is CPU-heavy; the task watchdog would trip during pair-setup.
+CONFIG_ESP_TASK_WDT_EN=n
+
+# Storage
+CONFIG_LITTLEFS_MAX_PARTITIONS=1

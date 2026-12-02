@@ -1,5 +1,0 @@
-dependencies:
-  idf: ">=6.0"
-  espressif/cjson:
-    version: "^1.7.19"
-    require: public  # json.hpp exposes cJSON types

@@ -1,0 +1,18 @@
+[build]
+target = "xtensa-esp32-espidf"
+
+[target.xtensa-esp32-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor --partition-table partitions.csv"
+# ESP-IDF 6 uses picolibc; the libc crate must match its constants.
+rustflags = ["--cfg", "espidf_time64", "--cfg", "espidf_picolibc"]
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32"
+# Build against the ESP-IDF that is already installed and activated in the shell
+# (`. ~/esp/esp-idf/export.sh`), instead of downloading a second copy.
+ESP_IDF_TOOLS_INSTALL_DIR = "fromenv"
+ESP_IDF_SDKCONFIG_DEFAULTS = { value = "sdkconfig.defaults", relative = true }

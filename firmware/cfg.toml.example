@@ -1,0 +1,11 @@
+# Copy to cfg.toml (gitignored) and fill in. Every key is optional; these are the defaults.
+[redbridge]
+bridge_name = "RedBridge"   # name of the bridge in the Home app
+hostname = "redbridge"      # setup UI at http://<hostname>.local/
+wifi_ssid = ""
+wifi_password = ""
+# GPIO 34-39 are input-only on the ESP32, which suits the receiver. The emitter
+# drives the IR LED through a transistor and must be output-capable (not 34-39).
+# Both are placeholders until the board is final.
+ir_rx_gpio = 34
+ir_tx_gpio = 4

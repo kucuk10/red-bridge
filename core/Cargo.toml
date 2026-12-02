@@ -1,0 +1,11 @@
+[package]
+name = "redbridge-core"
+version = "0.1.0"
+edition = "2024"
+description = "Platform-independent RedBridge logic: device model, IR codecs, action planner, JSON."
+publish = false
+
+[dependencies]
+# preserve_order keeps object keys in insertion order, so stored files and API
+# responses list fields in the documented order.
+serde_json = { version = "1", features = ["preserve_order"] }
